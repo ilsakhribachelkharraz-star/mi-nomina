@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#183153">
+<title>Mi calculadora de nómina</title>
+<style>
+:root{--ink:#17243a;--muted:#617086;--line:#dce3ec;--bg:#f3f6fa;--card:#fff;--blue:#183153;--accent:#2f6fed}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+header{background:var(--blue);color:white;padding:24px 18px 20px}header h1{font-size:23px;margin:0 0 6px}header p{margin:0;color:#d9e4f2;font-size:14px}
+main{max-width:760px;margin:18px auto;padding:0 14px 40px}.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:17px;margin:14px 0;box-shadow:0 3px 12px #17243a0a}
+h2{font-size:18px;margin:0 0 13px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+label{display:block;font-size:13px;color:var(--muted);margin-bottom:5px}input,select{width:100%;padding:11px;border:1px solid #cbd5e1;border-radius:10px;font:inherit;color:var(--ink);background:white}
+.field{min-width:0}.hint{font-size:12px;color:var(--muted);line-height:1.45;margin:10px 0 0}
+button{border:0;border-radius:11px;padding:12px 15px;font:600 15px inherit;cursor:pointer;background:var(--accent);color:white}
+button.secondary{background:#e8eef8;color:var(--blue)}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.result{font-size:28px;font-weight:750;margin:4px 0}.muted{color:var(--muted);font-size:13px}.row{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}.row:last-child{border:0}
+.notice{background:#fff8e8;border:1px solid #f1d79b;border-radius:12px;padding:12px;font-size:13px;line-height:1.45;color:#664b14}
+@media(max-width:520px){.grid{grid-template-columns:1fr 1fr}.card{padding:14px}header{padding:21px 16px}}
+</style>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Mi Nómina">
+</head>
+<body>
+<header><h1>Mi calculadora de nómina</h1><p>Estimación mensual · conceptos variables a mes vencido</p></header>
+<main>
+<section class="card">
+<h2>Mes que quieres calcular</h2>
+<div class="grid">
+<div class="field"><label for="month">Mes de la nómina</label><input id="month" type="month"></div>
+<div class="field"><label for="irpf">IRPF (%)</label><input id="irpf" type="number" step="0.01" value="16.80"></div>
+</div>
+<p class="hint">Los pluses variables se imputan desde el mes anterior. Introduce abajo los importes o unidades generados ese mes.</p>
+</section>
+<section class="card">
+<h2>Retribución fija mensual</h2>
+<div class="grid">
+<div class="field"><label>Salario base (€)</label><input id="base" type="number" step=".01" value="1090.49"></div>
+<div class="field"><label>Antigüedad (€)</label><input id="seniority" type="number" step=".01" value="109.05"></div>
+<div class="field"><label>Plus convenio (€)</label><input id="agreement" type="number" step=".01" value="396.74"></div>
+<div class="field"><label>Pagas extras prorrateadas (€)</label><input id="extras" type="number" step=".01" value="393.60"></div>
+</div>
+<p class="hint">Importes de referencia comunicados de la nómina de noviembre. Puedes modificarlos si cambian.</p>
+</section>
+<section class="card">
+<h2>Pluses que se cobrarán este mes</h2>
+<p class="muted">Introduce aquí lo generado el mes anterior. Así respetamos el cobro a mes vencido.</p>
+<div class="grid">
+<div class="field"><label>Horas de nocturnidad</label><input id="nightHours" type="number" min="0" step=".25" value="0"></div>
+<div class="field"><label>Tarifa nocturnidad (€/h)</label><input id="nightRate" type="number" min="0" step=".01" value="3.86"></div>
+<div class="field"><label>Horas/ unidades de weekend</label><input id="weekendUnits" type="number" min="0" step=".25" value="0"></div>
+<div class="field"><label>Tarifa weekend (€/unidad)</label><input id="weekendRate" type="number" min="0" step=".01" value="5.90"></div>
+<div class="field"><label>Horas/ unidades festivas</label><input id="holidayUnits" type="number" min="0" step=".25" value="0"></div>
+<div class="field"><label>Tarifa festiva (€/unidad)</label><input id="holidayRate" type="number" min="0" step=".01" placeholder="Pendiente de confirmar"></div>
+<div class="field"><label>Otros pluses (€)</label><input id="otherPlus" type="number" min="0" step=".01" value="0"></div>
+<div class="field"><label>Complementarias normales (€)</label><input id="extraNormal" type="number" min="0" step=".01" value="0"></div>
+<div class="field"><label>Complementarias nocturnas (€)</label><input id="extraNight" type="number" min="0" step=".01" value="0"></div>
+</div>
+<p class="hint">Tarifas de weekend y nocturnidad son editables. La unidad exacta de algunos conceptos debe confirmarse con la nómina. Las horas festivas quedan sin tarifa hasta que tengas el dato de enero.</p>
+</section>
+<section class="card">
+<h2>Estimación</h2>
+<div class="muted">Devengos brutos estimados</div><div class="result" id="gross">0,00 €</div>
+<div class="row"><span>Retribución fija</span><strong id="fixedOut">0,00 €</strong></div>
+<div class="row"><span>Variables del mes anterior</span><strong id="variableOut">0,00 €</strong></div>
+<div class="row"><span>Retención IRPF orientativa</span><strong id="taxOut">0,00 €</strong></div>
+<p class="hint" id="netOut">Neto orientativo: —</p>
+<div class="notice" style="margin-top:12px">El neto es solo orientativo: no descuenta cotizaciones de Seguridad Social ni reproduce las bases de cotización, regularizaciones o posibles conceptos de nómina. No debe interpretarse como una nómina exacta.</div>
+<div class="actions"><button onclick="calculate()">Calcular</button><button class="secondary" onclick="saveData()">Guardar en este iPhone</button><button class="secondary" onclick="exportData()">Exportar datos</button></div>
+<p class="hint" id="status">Los datos se guardan únicamente en este navegador cuando pulsas «Guardar».</p>
+</section>
+</main>
+<script>
+const ids=['month','irpf','annualFull','workPercent','base','seniority','agreement','extras','nightHours','nightRate','weekendUnits','weekendRate','holidayUnits','holidayRate','otherPlus','extraNormal','extraNight'];
+const num=id=>{const v=parseFloat(document.getElementById(id).value);return Number.isFinite(v)?v:0};
+const eur=n=>n.toLocaleString('es-ES',{style:'currency',currency:'EUR'});
+function calculate(){
+ const fixed=num('base')+num('seniority')+num('agreement')+num('extras');
+ const night=num('nightHours')*num('nightRate');
+ const weekend=num('weekendUnits')*num('weekendRate');
+ const holiday=num('holidayUnits')*num('holidayRate');
+ const variable=night+weekend+holiday+num('otherPlus')+num('extraNormal')+num('extraNight');
+ const gross=fixed+variable, tax=gross*num('irpf')/100;
+ document.getElementById('gross').textContent=eur(gross);
+ document.getElementById('fixedOut').textContent=eur(fixed);
+ document.getElementById('variableOut').textContent=eur(variable);
+ document.getElementById('taxOut').textContent=eur(tax);
+ document.getElementById('netOut').textContent='Neto orientativo antes de cotizaciones y otros descuentos: '+eur(gross-tax);
+}
+function saveData(){
+ const data={};ids.forEach(id=>data[id]=document.getElementById(id).value);
+ localStorage.setItem('miNominaData',JSON.stringify(data));
+ document.getElementById('status').textContent='Guardado en este navegador. No se sincroniza automáticamente con otros dispositivos.';
+}
+function loadData(){
+ try{const data=JSON.parse(localStorage.getItem('miNominaData')||'{}');ids.forEach(id=>{if(data[id]!==undefined)document.getElementById(id).value=data[id]});}catch(e){}
+ const d=new Date();document.getElementById('month').value=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');calculate();
+}
+function exportData(){
+ const data={};ids.forEach(id=>data[id]=document.getElementById(id).value);
+ const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='mis-datos-nomina.json';a.click();URL.revokeObjectURL(a.href);
+}
+loadData();\ndocument.getElementById('annualFull').addEventListener('input', calculate);\ndocument.getElementById('workPercent').addEventListener('input', calculate);
+</script>
+<script>if ("serviceWorker" in navigator) { window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(()=>{})); }</script>
+</body></html>
